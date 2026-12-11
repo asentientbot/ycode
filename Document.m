@@ -59,6 +59,19 @@
 {
 	self.fileURL=url;
 	
+	NSString* overrideType=@{
+		@"as":@"com.netscape.javascript-source",
+		
+		@"jsonc":@"public.json",
+		
+		// TODO: sandbox files should be Scheme apparently
+		// but CLIPS is the only Lisp-related language that Xcode supports?
+		
+		@"sb":@"com.apple.clips-source",
+	}[url.pathExtension.lowercaseString];
+	
+	NSString* xcodeType=overrideType?overrideType:self.actualFileType;
+	
 	NSString* tempFolder;
 	NSString* alternateFolder=[NSString stringWithFormat:@"~/Documents/%@ Storage",AppName].stringByExpandingTildeInPath;
 	BOOL alternateFolderIsFolder=false;
@@ -80,6 +93,29 @@
 		{
 			return false;
 		}
+		
+		NSPropertyListFormat plistFormat=0;
+		NSObject* plistObject=[NSPropertyListSerialization propertyListWithData:[NSData dataWithContentsOfURL:tempURL] options:0 format:&plistFormat error:nil];
+		if(plistObject)
+		{
+			xcodeType=@"public.xml";
+			
+			if(plistFormat==NSPropertyListBinaryFormat_v1_0)
+			{
+				NSData* xmlData=[NSPropertyListSerialization dataWithPropertyList:plistObject format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
+				if(xmlData)
+				{
+					NSMutableData* commentedData=NSMutableData.alloc.init.autorelease;
+					[commentedData appendData:[@"<!-- auto-converted binary plist, save with caution -Amy -->\n\n" dataUsingEncoding:NSUTF8StringEncoding]];
+					[commentedData appendData:xmlData];
+					[commentedData writeToURL:tempURL atomically:true];
+				}
+				else
+				{
+					alert(@"failed to convert binary plist");
+				}
+			}
+		}
 	}
 	else
 	{
@@ -87,12 +123,6 @@
 		{
 			return false;
 		}
-	}
-	
-	NSString* xcodeType=[Settings typeOverrideWithExtension:url.pathExtension];
-	if(!xcodeType)
-	{
-		xcodeType=self.actualFileType;
 	}
 	
 	self.xcodeDocument=[Xcode documentWithURL:tempURL type:xcodeType];

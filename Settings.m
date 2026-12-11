@@ -100,9 +100,10 @@
 	[NSUserDefaults.standardUserDefaults setBool:value forKey:@"showed project mode explanation"];
 }
 
-+(void)saveDefaultTheme
++(void)saveDefaultThemes
 {
-	[Xcode saveThemeWithName:AppName backgroundColor:AmyThemeBackgroundColor highlightColor:AmyThemeHighlightColor selectionColor:AmyThemeSelectionColor defaultFont:AmyThemeRegularFont defaultColor:AmyThemeNormalColor commentFont:AmyThemeItalicFont commentColor:AmyThemeMetaColor preprocessorFont:AmyThemeRegularFont preprocessorColor:AmyThemeMetaColor classFont:AmyThemeBoldFont classColor:AmyThemeTypeColor functionFont:AmyThemeBoldFont functionColor:AmyThemeTypeColor keywordFont:AmyThemeBoldFont keywordColor:AmyThemeKeywordColor stringFont:AmyThemeBoldFont stringColor:AmyThemeStringColor numberFont:AmyThemeBoldFont numberColor:AmyThemeNumberColor];
+	[Xcode saveThemeWithName:[AppName stringByAppendingString:@" Light"] backgroundColor:AmyLightBackgroundColor highlightColor:AmyLightHighlightColor selectionColor:AmyLightSelectionColor defaultFont:AmyRegularFont defaultColor:AmyLightNormalColor commentFont:AmyItalicFont commentColor:AmyLightMetaColor preprocessorFont:AmyRegularFont preprocessorColor:AmyLightMetaColor classFont:AmyBoldFont classColor:AmyLightTypeColor functionFont:AmyBoldFont functionColor:AmyLightTypeColor keywordFont:AmyBoldFont keywordColor:AmyLightKeywordColor stringFont:AmyBoldFont stringColor:AmyLightStringColor numberFont:AmyBoldFont numberColor:AmyLightNumberColor];
+	[Xcode saveThemeWithName:[AppName stringByAppendingString:@" Dark"] backgroundColor:AmyDarkBackgroundColor highlightColor:AmyDarkHighlightColor selectionColor:AmyDarkSelectionColor defaultFont:AmyRegularFont defaultColor:AmyDarkNormalColor commentFont:AmyItalicFont commentColor:AmyDarkMetaColor preprocessorFont:AmyRegularFont preprocessorColor:AmyDarkMetaColor classFont:AmyBoldFont classColor:AmyDarkTypeColor functionFont:AmyBoldFont functionColor:AmyDarkTypeColor keywordFont:AmyBoldFont keywordColor:AmyDarkKeywordColor stringFont:AmyBoldFont stringColor:AmyDarkStringColor numberFont:AmyBoldFont numberColor:AmyDarkNumberColor];
 }
 
 +(void)reset
@@ -112,8 +113,8 @@
 		mapping.reset;
 	}
 	
-	Settings.saveDefaultTheme;
-	Xcode.themeName=AppName;
+	Settings.saveDefaultThemes;
+	Xcode.themeName=[AppName stringByAppendingString:@" Light"];
 	
 	Settings.showedProjectModeExplanation=false;
 }
@@ -127,24 +128,21 @@
 		Settings.reset;
 	}
 	
-	Settings.saveDefaultTheme;
+	Settings.saveDefaultThemes;
 }
 
-+(NSString*)typeOverrideWithExtension:(NSString*)extension
++(NSString*)darkColorStringWithString:(NSString*)string alpha:(double)amount
 {
-	return @{
-		@"as":@"com.netscape.javascript-source",
-		
-		@"plist":@"public.xml",
-		@"terminal":@"public.xml",
-		
-		@"jsonc":@"public.json",
-		
-		// TODO: sandbox files should be Scheme apparently
-		// but CLIPS is the only Lisp-related language that Xcode supports?
-		
-		@"sb":@"com.apple.clips-source",
-	}[extension];
+	NSArray<NSString*>* bits=[string componentsSeparatedByString:@" "];
+	assert(bits.count==3);
+	
+	NSMutableArray<NSNumber*>* newBits=NSMutableArray.alloc.init.autorelease;
+	for(NSString* bit in bits)
+	{
+		[newBits addObject:@(bit.doubleValue*amount)];
+	}
+	
+	return [newBits componentsJoinedByString:@" "];
 }
 
 +(NSString*)lightColorStringWithString:(NSString*)string alpha:(double)amount
@@ -179,9 +177,8 @@
 
 +(void)saveAppIcon
 {
-	CGColorRef backgroundColor=[Settings colorWithString:AmyThemeBackgroundColor].CGColor;
-	CGColorRef strokeColor=[Settings colorWithString:AmyThemeNormalColor].CGColor;
-	CGColorRef fillColor=[Settings colorWithString:AmyThemeHighlightColor].CGColor;
+	CGColorRef backgroundColor=[Settings colorWithString:AmyLightBackgroundColor].CGColor;
+	CGColorRef strokeColor=[Settings colorWithString:AmyLightNormalColor].CGColor;
 	
 	CGRect rect=CGRectMake(0,0,1024,1024);
 	
@@ -205,9 +202,9 @@
 	[container renderInContext:context];
 	
 	CGContextSetLineJoin(context,kCGLineJoinRound);
-	CGContextSetLineWidth(context,30);
+	CGContextSetLineWidth(context,32);
 	CGContextSetTextDrawingMode(context,kCGTextFillStroke);
-	CGContextSetFillColorWithColor(context,fillColor);
+	CGContextSetFillColorWithColor(context,NSColor.clearColor.CGColor);
 	CGContextSetStrokeColorWithColor(context,strokeColor);
 	CGContextSelectFont(context,"Futura-Bold",650,kCGEncodingMacRoman);
 	CGContextShowTextAtPoint(context,290,410,"y",1);
@@ -230,22 +227,28 @@
 	return [NSKeyedArchiver archivedDataWithRootObject:[Settings colorWithString:string] requiringSecureCoding:false error:nil];
 }
 
-+(void)saveTerminalTheme
++(void)saveTerminalThemeWithName:(NSString*)themeName fontName:(NSString*)fontName fontSize:(CGFloat)fontSize textColor:(NSString*)textColor backgroundColor:(NSString*)backgroundColor selectionColor:(NSString*)selectionColor
 {
 	NSDictionary* theme=@{
 		@"type":@"Window Settings",
 		@"name":AppName,
 		
-		@"Font":[NSKeyedArchiver archivedDataWithRootObject:[NSFont fontWithName:AmyThemeTerminalFont size:AmyThemeTerminalFontSize] requiringSecureCoding:false error:nil],
+		@"Font":[NSKeyedArchiver archivedDataWithRootObject:[NSFont fontWithName:fontName size:fontSize] requiringSecureCoding:false error:nil],
 		
-		@"BackgroundColor":[Settings terminalColorDataWithString:AmyThemeBackgroundColor],
-		@"SelectionColor":[Settings terminalColorDataWithString:AmyThemeSelectionColor],
-		@"TextColor":[Settings terminalColorDataWithString:AmyThemeNormalColor],
-		@"TextBoldColor":[Settings terminalColorDataWithString:AmyThemeNormalColor],
-		@"CursorColor":[Settings terminalColorDataWithString:AmyThemeNormalColor]
+		@"BackgroundColor":[Settings terminalColorDataWithString:backgroundColor],
+		@"SelectionColor":[Settings terminalColorDataWithString:selectionColor],
+		@"TextColor":[Settings terminalColorDataWithString:textColor],
+		@"TextBoldColor":[Settings terminalColorDataWithString:textColor],
+		@"CursorColor":[Settings terminalColorDataWithString:textColor]
 	};
 	
-	assert([theme writeToURL:[NSURL fileURLWithPath:[AppName stringByAppendingString:@".terminal"]] error:nil]);
+	assert([theme writeToURL:[NSURL fileURLWithPath:[themeName stringByAppendingString:@".terminal"]] error:nil]);
+}
+
++(void)saveTerminalThemes
+{
+	[Settings saveTerminalThemeWithName:[AppName stringByAppendingString:@" Light"] fontName:AmyTerminalFont fontSize:AmyTerminalFontSize textColor:AmyLightNormalColor backgroundColor:AmyLightBackgroundColor selectionColor:AmyLightSelectionColor];
+	[Settings saveTerminalThemeWithName:[AppName stringByAppendingString:@" Dark"] fontName:AmyTerminalFont fontSize:AmyTerminalFontSize textColor:AmyDarkNormalColor backgroundColor:AmyDarkBackgroundColor selectionColor:AmyDarkSelectionColor];
 }
 
 @end

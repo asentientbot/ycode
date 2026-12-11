@@ -124,7 +124,7 @@ NSMenu* hackContextMenu()
 		long themePicker[100]={};
 		long dummyTarget[100]={};
 		long dummyContext[100]={};
-		Xcode27ThemePicker_init(themePicker,dummyTarget,dummyContext,false,NULL);
+		Xcode27ThemePicker_init(themePicker,dummyContext,dummyTarget,false,false,NULL);
 		
 		NSString* fileName=[NSString stringWithFormat:@"%@ - auto converted",AppName];
 		for(NSString* existingName in [NSFileManager.defaultManager contentsOfDirectoryAtPath:Xcode.userThemesPath error:nil])
@@ -345,7 +345,7 @@ NSMenu* hackContextMenu()
 		}
 	}
 	
-	alertAbort([NSString stringWithFormat:@"symtab lookup failed: %s",dlerror()]);
+	alertAbort([NSString stringWithFormat:@"symtab lookup failed: %@ (%@)",symbolName,librarySuffix]);
 }
 
 +(IMP)swizzleWithClass:(NSString*)className selector:(NSString*)selName isInstance:(BOOL)isInstance implementation:(IMP)newImp
@@ -396,7 +396,7 @@ NSMenu* hackContextMenu()
 	{
 		swiftBridgeString=[Xcode linkSymbol:@"$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ"];
 		
-		Xcode27ThemePicker_init=[Xcode linkPrivateSymbol:@"_$s19DVTUserInterfaceKit15ThemePickerGridV7context6target9isCompact8onSelectAcA012DVTWorkspaceD7ContextV_AC6TargetOSbyycSgtcfC" withLibrarySuffix:@"DVTUserInterfaceKit"];
+		Xcode27ThemePicker_init=[Xcode linkPrivateSymbol:@"_$s19DVTUserInterfaceKit15ThemePickerGridV7context6target9isCompact13allowsEditing8onSelectAcA012DVTWorkspaceD7ContextV_AC6TargetOS2byycSgtcfC" withLibrarySuffix:@"DVTUserInterfaceKit"];
 		Xcode27ThemePicker_apply=[Xcode linkPrivateSymbol:@"_$s19DVTUserInterfaceKit15ThemePickerGridV012applyClassicD6Import33_945D6749F94A05C9BD003E49C40D3B9DLL4name5theme9selectionySS_So015DVTFontAndColorD0CAA0hdI12OptionsSheetV9SelectionVtF" withLibrarySuffix:@"DVTUserInterfaceKit"];
 	}
 	

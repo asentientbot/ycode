@@ -58,6 +58,6 @@ then
 	
 	"$name.app/Contents/MacOS/$name"
 else
-	zip -r "$name.zip" "$name.app" "$name.terminal"
-	rm -rf "$name.app" "$name.terminal"
+	zip -r "$name.zip" "$name.app" "$name Light.terminal" "$name Dark.terminal"
+	rm -rf "$name.app" "$name Light.terminal" "$name Dark.terminal"
 fi

@@ -33,7 +33,7 @@ int main(int argc,char** argv)
 		
 #ifdef YcodeBuildMode
 		Settings.saveAppIcon;
-		Settings.saveTerminalTheme;
+		Settings.saveTerminalThemes;
 #else
 		NSApplication.sharedApplication.delegate=Delegate.alloc.init;
 		NSApp.run;

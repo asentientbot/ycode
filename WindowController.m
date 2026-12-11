@@ -70,9 +70,9 @@
 	self.window=[NSWindow.alloc initWithContentRect:CGRectZero styleMask:style backing:NSBackingStoreBuffered defer:false].autorelease;
 	self.window.delegate=Delegate.shared;
 	
-	// TODO: a tahoe bug or i was relying on undefined behavior? idk
-	
-	self.window.backgroundColor=[Settings colorWithString:AmyThemeBackgroundColor];
+	// TODO: what was this for?
+	// i think the window was becoming transparent in tahoe betas or something?
+	// self.window.backgroundColor=[Settings colorWithString:AmyThemeBackgroundColor];
 	
 	[self syncProjectModeWithPrevious:WindowController.lastInstance];
 	

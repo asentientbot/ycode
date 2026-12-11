@@ -96,7 +96,7 @@ struct SwiftStringHack
 
 struct SwiftStringHack (*swiftBridgeString)(NSString*);
 
-void __attribute__((swiftcall)) (*Xcode27ThemePicker_init)(__attribute__((swift_indirect_result)) void*,void*,void*,BOOL,void*);
+void __attribute__((swiftcall)) (*Xcode27ThemePicker_init)(__attribute__((swift_indirect_result)) void*,void*,void*,BOOL,BOOL,void*);
 void __attribute__((swiftcall)) (*Xcode27ThemePicker_apply)(__attribute__((swift_context)) void*,struct SwiftStringHack,XcodeTheme2*,int);
 
 @interface Xcode:NSObject

@@ -220,7 +220,7 @@
 
 -(void)handleAbout:(NSMenuItem*)sender
 {
-	alert([NSString stringWithFormat:@"amy's meme text editor\n\n%@",GitHash]);
+	alert([NSString stringWithFormat:@"Amy's meme text editor\n\n%@",GitHash]);
 }
 
 -(void)handleSettingsToggle:(NSMenuItem*)sender
